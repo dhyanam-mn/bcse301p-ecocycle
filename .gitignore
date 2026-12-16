@@ -1,0 +1,7 @@
+# Lab assignment prompt PDFs (local reference only)
+BCSE301P Lab*
+*.tmp
+*.bak
+__pycache__/
+.DS_Store
+Thumbs.db

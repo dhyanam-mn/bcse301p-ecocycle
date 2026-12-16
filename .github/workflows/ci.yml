@@ -1,0 +1,48 @@
+name: BCSE301P Repository Validation
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate-artefacts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Verify required files and XML/XLSX integrity
+        run: |
+          python -c "
+          import os, zipfile, xml.etree.ElementTree as ET
+          required = [
+              'README.md',
+              'docs/exp1-process-model.md',
+              'docs/exp1-decision-matrix.xlsx',
+              'docs/exp2-wbs/README.md',
+              'docs/exp2-wbs/WBS_Dictionary.md',
+              'docs/exp2-wbs/1_WBS_Product_Based.drawio',
+              'docs/exp2-wbs/2_WBS_Process_Based.drawio',
+              'docs/exp2-wbs/3_WBS_Geographic_Based.drawio',
+              'docs/exp2-wbs/4_WBS_Role_Based.drawio',
+              'docs/exp2-wbs/EcoCycle_COCOMO_PERT_Estimation.xlsx',
+              'docs/exp2-wbs/EcoCycle_ProjectLibre_Plan.xml',
+              'docs/exp2-wbs/EcoCycle_Gantt_Chart.pdf',
+          ]
+          missing = [p for p in required if not os.path.isfile(p)]
+          assert not missing, f'Missing files: {missing}'
+          for p in required:
+              if p.endswith(('.drawio', '.xml')):
+                  ET.parse(p)
+              elif p.endswith('.xlsx'):
+                  with zipfile.ZipFile(p) as z:
+                      assert 'xl/workbook.xml' in z.namelist()
+          print('All required artefacts validated successfully!')
+          "
